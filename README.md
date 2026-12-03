@@ -1,40 +1,49 @@
 # TemplateHelper
 
-## compileTemplates() helper
+[![Release](https://img.shields.io/github/v/release/franck-paul/TemplateHelper)](https://github.com/franck-paul/TemplateHelper/releases)
+[![Date](https://img.shields.io/github/release-date/franck-paul/TemplateHelper)](https://github.com/franck-paul/TemplateHelper/releases)
+[![Issues](https://img.shields.io/github/issues/franck-paul/TemplateHelper)](https://github.com/franck-paul/TemplateHelper/issues)
+[![License](https://img.shields.io/github/license/franck-paul/TemplateHelper)](https://github.com/franck-paul/TemplateHelper/blob/main/LICENSE)
 
-Not implemented yet:
+## Présentation
 
-An asynchronous tool to compile template files if necessary whithout waiting for a public require for the current blog.
-To be activated by an admin or super-admin.
+Regroupe des méthodes d’aide pour les thèmes et les fonctions de gabarit Dotclear.
 
-## getPHPCode() helper
+## Fonction d’aide `compileTemplates()`
 
-Having this method to compile a `{{tpl:WordCount …}}` template value:
+Pas encore implémenté :
+
+Un outil asynchrone pour compiler les fichiers de template si nécessaire, sans attendre qu’une requête publique soit effectuée pour le blog courant.
+À activer par un administrateur ou un superadministrateur.
+
+## Fonction d’aide `getPHPCode()`
+
+Cette méthode compile une valeur de template `{{tpl:WordCount …}}` :
 
 ```php
     /**
      * Compile template tag
      *
      * {{tpl:WordCount [attributes]}}
-     * with attributes may be one or more of:
-     * - chars="0|1" show number of characters (0 = default)
-     * - words="0|1" show number of words (1 = default)
-     * - folios="0|1" show number of folios (0 = default)
-     * - time="0|1" : show estimated reading time (0 = default)
-     * - wpm="nnn" : words per minute (blog setting by default)
-     * - list="0|1" : use ul/li markup (0 = none)
+     * avec un ou plusieurs des attributs suivants :
+     * - chars="0|1" affiche le nombre de caractères (0 = par défaut)
+     * - words="0|1" affiche le nombre de mots (1 = par défaut)
+     * - folios="0|1" affiche le nombre de feuillets (0 = par défaut)
+     * - time="0|1" : affiche le temps de lecture estimé (0 = par défaut)
+     * - wpm="nnn" : nombre de mots par minute (réglage du blog par défaut)
+     * - list="0|1" : utilise le balisage ul/li (0 = aucun)
      *
-     * Example :
+     * Exemple :
      *
      * ```html
      * <p><strong>{{tpl:lang reading time:}}</strong> {{tpl:WordCount words="0" time="1"}}</p>
      * ```
      *
-     * @param      array<string, mixed>|\ArrayObject<string, mixed>  $attr   The attribute
+     * @param      array<string, mixed>|\ArrayObject<string, mixed>  $attr   Les attributs
      */
     public static function WordCount(array|ArrayObject $attr): string
     {
-        // Check attributes
+        // Vérifie les attributs
         $chars  = isset($attr['chars']) ? (int) $attr['chars'] : 0;
         $words  = isset($attr['words']) ? (int) $attr['words'] : 1;
         $folios = isset($attr['folios']) ? (int) $attr['folios'] : 0;
@@ -42,11 +51,11 @@ Having this method to compile a `{{tpl:WordCount …}}` template value:
         $wpm    = isset($attr['wpm']) ? (int) $attr['wpm'] : 0;
         $list   = isset($attr['list']) ? (int) $attr['list'] : 0;
 
-        // Get PHP Code
+        // Génère le code PHP
         return Dotclear\Plugin\TemplateHelper\Code::getPHPCode(
-            // __METHOD__ . 'TemplateCode', // Method in this file (same name than this method using 'TemplateCode' as suffix)
-            FrontendTemplateCode::WordCount(...),   // Method in another file, using first class callable
-            // [FrontendTemplateCode::class, 'WordCount'], // Method in another file, using array of strings
+            // __METHOD__ . 'TemplateCode', // Méthode de ce fichier (même nom avec le suffixe 'TemplateCode')
+            FrontendTemplateCode::WordCount(...),   // Méthode d’un autre fichier, sous forme de callable de première classe
+            // [FrontendTemplateCode::class, 'WordCount'], // Méthode d’un autre fichier, sous forme de tableau de chaînes
             [
                 My::id(),
                 $wpm,
@@ -62,7 +71,7 @@ Having this method to compile a `{{tpl:WordCount …}}` template value:
 
         // You may also use
         return Dotclear\Plugin\TemplateHelper\Code::getPHPTemplateValueCode(
-            FrontendTemplateCode::WordCount(...),   // Method in another file, using first class callable
+            FrontendTemplateCode::WordCount(...),   // Méthode d’un autre fichier, sous forme de callable de première classe
             [
                 My::id(),
                 $wpm,
@@ -77,7 +86,7 @@ Having this method to compile a `{{tpl:WordCount …}}` template value:
     }
 ```
 
-With `$attr` equal to:
+Avec `$attr` égal à :
 
 ```php
 [
@@ -86,7 +95,7 @@ With `$attr` equal to:
 ]
 ```
 
-And using this function `FrontendTemplaceCode::WordCount()` as source code for template code generator:
+Et avec cette fonction `FrontendTemplaceCode::WordCount()` comme source pour le générateur de code des templates :
 
 ```php
 class FrontendTemplateCode
@@ -123,16 +132,16 @@ class FrontendTemplateCode
 
 ```
 
-Notes:
+Remarques :
 
-- Use **fully qualified** classes when using external methods.
-- The values for each variables must be given in the **same order** as the template code arguments.
-- It is recommanded to use `$_<name>_` pattern for replaced variables by their corresponding values given in the same order as method's parameters.
-- If a variable should be replaced **as is** (useful for HTML code outside of PHP start/end tags), use a variable name which ends with `_HTML` or `_CODE`.
-- Avoid using comments inside the code, if necessary put them in function description, above function declaration.
-- If a specific line must not be in final result, end it with `// @phpcode-remove` or `// @phpcode-ignore` (with one exact space betwwen `//` and `@`)
+- Utilisez des noms de classe **entièrement qualifiés** pour les méthodes externes.
+- Les valeurs des variables doivent être fournies dans le **même ordre** que les arguments du code de template.
+- Il est recommandé d’utiliser le motif `$_<name>_` pour les variables remplacées par les valeurs correspondantes, dans le même ordre que les paramètres de la méthode.
+- Pour remplacer une variable **telle quelle** (utile pour du code HTML hors des balises PHP), donnez-lui un nom qui se termine par `_HTML` ou `_CODE`.
+- Évitez les commentaires dans le code. Si nécessaire, placez-les dans la description de la fonction, avant sa déclaration.
+- Pour exclure une ligne du résultat final, terminez-la par `// @phpcode-remove` ou `// @phpcode-ignore` (avec exactement une espace entre `//` et `@`).
 
-Will produce the following code to be inserted in template:
+Le générateur produira alors le code ci-dessous dans le template :
 
 ```php
 <?php $settings = App::blog()->settings()->get('wordCount');
@@ -166,7 +175,7 @@ Will produce the following code to be inserted in template:
         ); ?>
 ```
 
-Another example having this method to compile a `<tpl:Series>` ... `</tpl:Series>` template block:
+Autre exemple : cette méthode compile un bloc de template `<tpl:Series>` ... `</tpl:Series>` :
 
 ```php
 /**
@@ -202,7 +211,7 @@ public static function Series(array|ArrayObject $attr, string $content): string
 }
 ```
 
-With `$attr` equal to `[]` and `$content` equal to:
+Avec `$attr` égal à `[]` et `$content` égal à :
 
 ```html
 <li><a href="<?= App::frontend()->context()::global_filters(App::blog()->url() . App::url()->getURLFor('serie', rawurlencode(App::frontend()->context()->meta->meta_id)), [
@@ -230,7 +239,7 @@ With `$attr` equal to `[]` and `$content` equal to:
 ], 'TagID') ?></a></li>
 ```
 
-And using this function `FrontendTemplaceCode::Series()` as source code for template code generator:
+Pour le bloc `Series`, fournissez au générateur la fonction `FrontendTemplaceCode::Series()` :
 
 ```php
 class FrontendTemplateCode
@@ -240,7 +249,7 @@ class FrontendTemplateCode
         mixed $_limit_,
         string $_sortby_,
         string $_order_,
-        string $_content_HTML,  // Will be replaced as is without any treatment
+        string $_content_HTML,  // Sera remplacé tel quel, sans traitement
     ): void {
         $series_options = [
             'meta_type' => $_type_,
@@ -264,7 +273,7 @@ class FrontendTemplateCode
 }
 ```
 
-Will produce the following code to be inserted in template:
+Le bloc sera compilé en code PHP comme dans l’exemple suivant :
 
 ```php
 <?php $series_options = [
