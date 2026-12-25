@@ -11,6 +11,7 @@
  * @copyright Franck Paul contact@open-time.net
  * @copyright GPL-2.0 https://www.gnu.org/licenses/gpl-2.0.html
  */
+
 declare(strict_types=1);
 
 namespace Dotclear\Plugin\TemplateHelper;
@@ -40,6 +41,7 @@ class Code
      *
      * @throws     TemplateException
      */
+    // @phpstan-ignore missingType.callable
     public static function getPHPTemplateBlockCode(
         string|Closure|array $method,
         array $variables = [],
@@ -50,7 +52,7 @@ class Code
         return self::getPHPCode(
             $method,
             [
-                ... $variables,
+                ...$variables,
                 $content,
                 App::frontend()->template()->getFiltersParams($attr),
                 App::frontend()->template()->getCurrentTag(),
@@ -72,6 +74,7 @@ class Code
      *
      * @throws     TemplateException
      */
+    // @phpstan-ignore missingType.callable
     public static function getPHPTemplateValueCode(
         string|Closure|array $method,
         array $variables = [],
@@ -81,7 +84,7 @@ class Code
         return self::getPHPCode(
             $method,
             [
-                ... $variables,
+                ...$variables,
                 App::frontend()->template()->getFiltersParams($attr),
                 App::frontend()->template()->getCurrentTag(),
             ],
@@ -98,6 +101,7 @@ class Code
      *
      * @throws     TemplateException
      */
+    // @phpstan-ignore missingType.callable
     public static function getPHPCode(
         string|Closure|array $method,
         array $variables = [],
@@ -170,7 +174,8 @@ class Code
             $start_line = (int) $reflectionMethod->getStartLine() - 1; // it's actually - 1, otherwise we wont get the function() block
             $end_line   = $reflectionMethod->getEndLine();
 
-            if ($start_line  === -1
+            if (
+                $start_line  === -1
                 || $end_line === false
                 || ($end_line - $start_line) <= 0
             ) {
@@ -281,7 +286,7 @@ class Code
 
                 return $return('');
             }
-        } catch (Exception|TemplateException $e) {
+        } catch (Exception | TemplateException $e) {
             if (App::config()->debugMode() || App::config()->devMode()) {
                 throw new TemplateException($e->getMessage() ?: 'Error processing template code for ' . self::callableName($method), (int) $e->getCode(), $e);
             }
