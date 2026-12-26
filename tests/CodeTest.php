@@ -169,7 +169,7 @@ class CodeTest extends TestCase
 
         try {
             $this->expectException(TemplateException::class);
-            $this->expectExceptionMessage('method code empty');
+            $this->expectExceptionMessageIsOrContains('method code empty');
             Code::getPHPCode([AbstractCodeFixture::class, 'render'], [], false);
         } finally {
             $services                         = $servicesProperty->getValue($core);
