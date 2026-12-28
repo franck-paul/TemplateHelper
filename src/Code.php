@@ -235,6 +235,7 @@ class Code
 
                     // Get values for variables replacement
                     $replacements = [];
+                    $curlybraces  = [];
                     $index        = 0;
                     foreach ($parameters as $parameter) {
                         $value  = $variables[$index];
@@ -253,11 +254,39 @@ class Code
                             $replacement = var_export($value, true);
                         }
 
+                        if ($direct) {
+                            // In this case we may have code like {$var_HTML} or {$var_CODE} which should not keep the {} after replacement
+                            $curlybraces['{$' . $parameter->name . '}'] = $replacement;
+                        }
+
                         $replacements[$parameter->name] = $replacement;
                         $index++;
                     }
 
                     if ($replacements !== []) {
+                        if ($curlybraces !== []) {
+                            // Start by replacing {$var_HTML} or {$var_CODE} by their direct value
+                            $pattern = '/(' . implode('|', array_map(
+                                static fn (string $name): string => preg_quote($name, '/'),
+                                array_keys($curlybraces),
+                            )) . ')(?![a-zA-Z0-9_\x7f-\xff])/';
+
+                            $body = preg_replace_callback(
+                                $pattern,
+                                static fn (array $matches): string => $curlybraces[$matches[1]],
+                                $body,
+                            );
+
+                            if ($body === null) {
+                                if (App::config()->debugMode() || App::config()->devMode()) {
+                                    throw new TemplateException('Error processing the template code for ' . self::callableName($method) . ' (unable to replace curly braced variables)');
+                                }
+
+                                return $return('');
+                            }
+                        }
+
+                        // Replace standard variables
                         $pattern = '/\$(' . implode('|', array_map(
                             static fn (string $name): string => preg_quote($name, '/'),
                             array_keys($replacements),
@@ -268,6 +297,7 @@ class Code
                             static fn (array $matches): string => $replacements[$matches[1]],
                             $body,
                         );
+
                         if ($body === null) {
                             if (App::config()->debugMode() || App::config()->devMode()) {
                                 throw new TemplateException('Error processing the template code for ' . self::callableName($method) . ' (unable to replace variables)');
